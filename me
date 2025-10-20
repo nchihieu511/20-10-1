@@ -1,0 +1,98 @@
+// Mảng chứa các câu chuyển tiếp và thời gian delay (5000ms = 5 giây)
+const messages = [
+    { text: "Hôm nay là 20 tháng 10", delay: 5000 },
+    { text: "Là ngày rất đặc biệt đối với Phụ nữ Việt Nam", delay: 5000 },
+    { text: "Là một thằng đàn ông với rất nhiều ý tưởng thú vị đương nhiên sẽ phải có một phần quà đặc biệt cho người phụ nữ đặc biệt", delay: 5000 },
+    { text: "Which sẽ có trong 1-2 ngày tới<br>Liệu bạn sẽ chờ chứ", delay: 0, showOptions: true }
+];
+
+let currentMessageIndex = 0;
+const contentElement = document.getElementById('content');
+const optionsElement = document.getElementById('options');
+const containerElement = document.querySelector('.container');
+const sakuraContainer = document.querySelector('.sakura-container');
+
+// Hàm tạo hiệu ứng hoa anh đào rơi
+function createSakura() {
+    const sakura = document.createElement('div');
+    sakura.classList.add('sakura');
+    
+    // Vị trí ngẫu nhiên
+    const size = Math.random() * 8 + 4; // Kích thước 4px - 12px
+    sakura.style.width = `${size}px`;
+    sakura.style.height = `${size}px`;
+    sakura.style.left = `${Math.random() * 100}vw`;
+    
+    // Tốc độ và thời gian ngẫu nhiên
+    sakura.style.animationDuration = `${Math.random() * 10 + 5}s`;
+    sakura.style.animationDelay = `${Math.random() * 5}s`;
+    
+    sakuraContainer.appendChild(sakura);
+
+    // Xóa cánh hoa sau khi rơi xong để tối ưu hiệu suất
+    setTimeout(() => {
+        sakura.remove();
+    }, (parseFloat(sakura.style.animationDuration) + parseFloat(sakura.style.animationDelay)) * 1000);
+}
+
+// Lặp lại việc tạo cánh hoa
+for (let i = 0; i < 50; i++) { // Tạo 50 cánh hoa để bắt đầu
+    createSakura();
+}
+setInterval(createSakura, 500); // Thêm cánh hoa mới mỗi 0.5 giây
+
+
+// Logic chuyển tiếp nội dung (giữ nguyên)
+function updateContent(text) {
+    contentElement.classList.remove('fade-in');
+    contentElement.classList.add('fade-out');
+
+    setTimeout(() => {
+        contentElement.innerHTML = text;
+        contentElement.classList.remove('fade-out');
+        contentElement.classList.add('fade-in');
+    }, 1000);
+}
+
+function nextMessage() {
+    if (currentMessageIndex < messages.length) {
+        const message = messages[currentMessageIndex];
+
+        if (message.showOptions) {
+            updateContent(message.text.split('<br>')[0]);
+            
+            setTimeout(() => {
+                contentElement.style.display = 'none';
+                optionsElement.style.display = 'block';
+                optionsElement.classList.add('fade-in');
+            }, 1500); 
+
+        } else {
+            updateContent(message.text);
+            currentMessageIndex++;
+            setTimeout(nextMessage, message.delay);
+        }
+    }
+}
+
+function handleSelection() {
+    optionsElement.style.display = 'none';
+    
+    contentElement.style.display = 'block';
+    contentElement.innerHTML = "Cảm ơn nha, bạn chắc chắn sẽ không thất vọng đâu <3";
+    contentElement.classList.remove('fade-in'); 
+    contentElement.classList.add('final-message', 'fade-in'); 
+
+    const buttons = document.querySelectorAll('.buttons button');
+    buttons.forEach(button => {
+        button.onclick = null;
+    });
+}
+
+// Bắt đầu chuỗi tin nhắn khi trang tải xong
+window.onload = () => {
+    contentElement.innerHTML = messages[0].text;
+    contentElement.classList.add('fade-in');
+    currentMessageIndex = 1;
+    setTimeout(nextMessage, messages[0].delay);
+};
